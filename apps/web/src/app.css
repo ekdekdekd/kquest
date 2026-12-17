@@ -80,7 +80,7 @@ textarea:focus-visible {
 }
 
 .page-shell {
-	width: min(100% - 3rem, 76rem);
+	width: min(100% - 3rem, 88rem);
 	margin-inline: auto;
 }
 
@@ -235,7 +235,7 @@ textarea:focus-visible {
 
 @media (max-width: 640px) {
 	.page-shell {
-		width: min(100% - 2rem, 76rem);
+		width: min(100% - 2rem, 88rem);
 	}
 
 	.button {
