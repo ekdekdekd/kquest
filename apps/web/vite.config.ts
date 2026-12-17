@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitest/config';
-import adapter from '@sveltejs/adapter-node';
+import nodeAdapter from '@sveltejs/adapter-node';
+import vercelAdapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 
+const adapter = process.env.VERCEL ? vercelAdapter() : nodeAdapter();
 const apiTarget = process.env.KQUEST_API_URL ?? 'http://127.0.0.1:3000';
 const apiProxy = {
 	'/api': {
@@ -21,7 +23,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter
 		})
 	],
 	test: {
