@@ -15,6 +15,8 @@ import type { LearnerCharacterId } from './characters.js';
 type ApiEnvelope<T> = { data: T };
 type ApiErrorEnvelope = { error?: { code?: string; message?: string } };
 type UserProfile = { id: string; email: string; name: string };
+const transientGatewayStatuses = new Set([502, 503, 504]);
+const gatewayRetryDelayMs = 250;
 export type CreatorActivity = {
 	id: string;
 	title: string;
@@ -56,6 +58,7 @@ export class ApiRequestError extends Error {
 
 let csrfToken: string | null = null;
 let csrfTokenRequest: Promise<string> | null = null;
+let currentUserRequest: Promise<UserProfile | null> | null = null;
 
 export async function getCsrfToken(): Promise<string> {
 	if (csrfToken) return csrfToken;
@@ -93,11 +96,16 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 			headers.set('Content-Type', 'application/json');
 		}
 
-		response = await fetch(path, {
+		const requestInit: RequestInit = {
 			...init,
 			credentials: 'same-origin',
 			headers
-		});
+		};
+		response = await fetch(path, requestInit);
+		if (method === 'GET' && transientGatewayStatuses.has(response.status)) {
+			await new Promise<void>((resolve) => setTimeout(resolve, gatewayRetryDelayMs));
+			response = await fetch(path, requestInit);
+		}
 	} catch (cause) {
 		if (cause instanceof ApiRequestError) throw cause;
 		throw new Error(
@@ -129,13 +137,18 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	return payload.data;
 }
 
-export async function getCurrentUser(): Promise<UserProfile | null> {
-	try {
-		return await request<UserProfile>('/api/v1/me');
-	} catch (error) {
-		if (error instanceof ApiRequestError && error.status === 401) return null;
-		throw error;
+export function getCurrentUser(): Promise<UserProfile | null> {
+	if (!currentUserRequest) {
+		currentUserRequest = request<UserProfile>('/api/v1/me')
+			.catch((error: unknown) => {
+				if (error instanceof ApiRequestError && error.status === 401) return null;
+				throw error;
+			})
+			.finally(() => {
+				currentUserRequest = null;
+			});
 	}
+	return currentUserRequest;
 }
 
 export function listCreatorActivities() {

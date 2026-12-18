@@ -18,9 +18,7 @@ module Api
           user.save!
 
           create_user_session(user)
-          if new_user && !SendWelcomeEmailJob.perform_later(user.id)
-            Rails.logger.error("welcome_email_enqueue_failed user_id=#{user.id}")
-          end
+          enqueue_welcome_email(user) if new_user
           redirect_to_frontend("signed_in")
         rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
           redirect_to_frontend("account_conflict")

@@ -73,6 +73,33 @@ class EmailAuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "email verification succeeds when the welcome email cannot be queued" do
+    user = User.create!(
+      email: "queue-unavailable@example.test",
+      name: "Queue Unavailable",
+      password: "a-secure-password"
+    )
+    _challenge, code = AuthChallenge.issue!(
+      email: user.email,
+      purpose: "email_verification",
+      user:
+    )
+
+    SendWelcomeEmailJob.stub(
+      :perform_later,
+      ->(*) { raise ActiveJob::EnqueueError, "queue unavailable" }
+    ) do
+      post "/api/v1/auth/email/verify",
+        params: { email: user.email, code: },
+        headers: csrf_headers,
+        as: :json
+    end
+
+    assert_response :success
+    assert user.reload.email_verified_at
+    assert_equal 1, user.user_sessions.active.count
+  end
+
   test "unverified accounts cannot sign in and can request another code" do
     user = User.create!(
       email: "pending@example.test",

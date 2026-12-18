@@ -57,6 +57,16 @@ class ApplicationController < ActionController::API
     }
   end
 
+  def enqueue_welcome_email(user)
+    if !SendWelcomeEmailJob.perform_later(user.id)
+      Rails.logger.error("welcome_email_enqueue_failed user_id=#{user.id}")
+    end
+  rescue ActiveJob::EnqueueError, ActiveRecord::ActiveRecordError => error
+    Rails.logger.error(
+      "welcome_email_enqueue_failed user_id=#{user.id} error=#{error.class}"
+    )
+  end
+
   def clear_user_session
     current_session&.revoke!
     cookies.delete(

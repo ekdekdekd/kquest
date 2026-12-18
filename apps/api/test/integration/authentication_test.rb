@@ -37,6 +37,23 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "Google sign-in succeeds when the welcome email cannot be queued" do
+    token = fetch_csrf_token
+    SendWelcomeEmailJob.stub(
+      :perform_later,
+      ->(*) { raise ActiveJob::EnqueueError, "queue unavailable" }
+    ) do
+      post "/api/v1/auth/google_oauth2",
+        params: { authenticity_token: token },
+        headers: { "HTTP_REFERER" => "http://www.example.com/" }
+      follow_redirect! if response.redirect?
+    end
+
+    assert_response :see_other
+    assert_redirected_to "http://localhost:5173/?auth=signed_in"
+    assert User.find_by!(google_uid: "google-subject-1").user_sessions.active.exists?
+  end
+
   test "Google accounts with unverified email addresses cannot sign in" do
     OmniAuth.config.mock_auth[:google_oauth2] = google_identity(email_verified: false)
     sign_in_with_google

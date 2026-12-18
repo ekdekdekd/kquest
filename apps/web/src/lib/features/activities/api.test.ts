@@ -4,8 +4,10 @@ import {
 	expireGameRoom,
 	fetchActivity,
 	fetchGameRoomReport,
+	getCurrentUser,
 	joinGameRoom,
 	listCreatorActivities,
+	request,
 	startPlaySession,
 	updateGameRoomCharacter
 } from './api';
@@ -303,5 +305,55 @@ describe('learning journey API client', () => {
 			'/api/v1/game_rooms/ABCD23/expire',
 			expect.objectContaining({ method: 'POST', credentials: 'same-origin' })
 		);
+	});
+
+	it('retries a transient gateway response for a safe GET request', async () => {
+		const fetchMock = vi
+			.fn()
+			.mockResolvedValueOnce(new Response('Bad Gateway', { status: 502 }))
+			.mockResolvedValueOnce(jsonResponse({ data: { status: 'ok' } }));
+		vi.stubGlobal('fetch', fetchMock);
+
+		await expect(request<{ status: string }>('/api/v1/health')).resolves.toEqual({
+			status: 'ok'
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('does not retry a write after a gateway error', async () => {
+		const fetchMock = vi.fn<typeof fetch>((input) =>
+			String(input).endsWith('/auth/csrf')
+				? Promise.resolve(jsonResponse({ data: { token: 'csrf-token' } }))
+				: Promise.resolve(new Response('Bad Gateway', { status: 502 }))
+		);
+		vi.stubGlobal('fetch', fetchMock);
+
+		await expect(
+			request('/api/v1/auth/email/verify', { method: 'POST', body: JSON.stringify({}) })
+		).rejects.toMatchObject({ status: 502 });
+		expect(
+			fetchMock.mock.calls.filter(([input]) => String(input).endsWith('/email/verify'))
+		).toHaveLength(1);
+	});
+
+	it('shares concurrent current-user requests', async () => {
+		let resolveResponse!: (response: Response) => void;
+		const responsePromise = new Promise<Response>((resolve) => {
+			resolveResponse = resolve;
+		});
+		const fetchMock = vi.fn<typeof fetch>().mockReturnValue(responsePromise);
+		vi.stubGlobal('fetch', fetchMock);
+
+		const firstRequest = getCurrentUser();
+		const secondRequest = getCurrentUser();
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+
+		resolveResponse(
+			jsonResponse({ data: { id: 'user-id', email: 'user@example.test', name: 'User' } })
+		);
+		await expect(Promise.all([firstRequest, secondRequest])).resolves.toEqual([
+			{ id: 'user-id', email: 'user@example.test', name: 'User' },
+			{ id: 'user-id', email: 'user@example.test', name: 'User' }
+		]);
 	});
 });

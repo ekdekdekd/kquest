@@ -111,9 +111,7 @@ module Api
           newly_verified = !user.email_verified_at?
           user.update!(email_verified_at: Time.current) if newly_verified
           create_user_session(user)
-          if newly_verified && !SendWelcomeEmailJob.perform_later(user.id)
-            Rails.logger.error("welcome_email_enqueue_failed user_id=#{user.id}")
-          end
+          enqueue_welcome_email(user) if newly_verified
           render json: { data: user_payload(user) }
         end
 
