@@ -22,6 +22,15 @@ Register the exact callback URL
 `https://<application-domain>/api/v1/auth/google_oauth2/callback` as an
 authorized redirect URI in the Google OAuth client.
 
+The Vercel deployment uses Vercel Services from the repository root: its
+`frontend` service builds `apps/web`, its `backend` service builds this
+directory's Dockerfile, and `/api/*` is routed to Rails on the same public
+origin. Configure the
+production environment variables listed in the root README, including a stable
+`SECRET_KEY_BASE` and `WEB_APP_URL`. Leave the Vercel project's Root Directory
+unset so it uses the repository root. Vercel Services and its Container
+Runtime are Beta features.
+
 Run the API suite with:
 
 ```sh

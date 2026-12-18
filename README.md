@@ -70,6 +70,28 @@ The API exposes the Rails process health check at `/up` and a versioned API
 health response at `/api/v1/health`. Neither endpoint exposes database
 credentials or learner data.
 
+## Vercel deployment
+
+The Vercel project uses the repository root as its Root Directory and Vercel
+Services to deploy both apps together. Requests to `/api/*` route to the Rails
+container; every other path routes to SvelteKit. The browser uses only the
+`kquest.ekddigital.com` origin, so Rails does not need a separate public API
+domain.
+
+Configure these production variables in the Vercel project:
+
+- `DATABASE_URL`, `SECRET_KEY_BASE`, `GOOGLE_CLIENT_ID`,
+  `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `WEB_APP_URL`,
+  `EKDSEND_API_URL`, `EKDSEND_API_KEY`, `FROM_EMAIL`, `ASSETS_API_URL`, and
+  `ASSETS_API_SECRET`.
+- Set `WEB_APP_URL` to `https://kquest.ekddigital.com` and the Google redirect
+  URI to `https://kquest.ekddigital.com/api/v1/auth/google_oauth2/callback`.
+- Keep secret values server-side; do not use `VITE_` variables for credentials.
+
+Vercel Services and the Container Runtime are currently in Beta. Confirm
+database connectivity and verify `/api/v1/health`, `/api/v1/auth/csrf`, and the
+Google OAuth callback after each production deployment.
+
 ## Learning journey
 
 The learning studio supports creating, ordering, publishing, and sharing
