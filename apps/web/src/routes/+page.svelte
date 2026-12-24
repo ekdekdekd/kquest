@@ -22,6 +22,16 @@
 
 <svelte:head>
 	<title>KINGDOM Quest — Learning, made unforgettable</title>
+	<link rel="canonical" href="https://kquest.ekddigital.com/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="KINGDOM Quest" />
+	<meta property="og:title" content="KINGDOM Quest — Learning, made unforgettable" />
+	<meta
+		property="og:description"
+		content="Create joyful learning quests, play together, and turn practice into progress."
+	/>
+	<meta property="og:url" content="https://kquest.ekddigital.com/" />
+	<meta name="twitter:card" content="summary" />
 </svelte:head>
 
 <main>
