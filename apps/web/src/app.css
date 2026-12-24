@@ -14,14 +14,14 @@
 
 	--ink: #25231f;
 	--ink-soft: #66635d;
-	--ink-muted: #858178;
+	--ink-muted: #6e6a62;
 	--paper: #fdfbf7;
 	--white: #fff;
 	--navy: #182e5f;
 	--navy-deep: #121f3b;
 	--navy-soft: #edf0f8;
 	--gold: #c8a061;
-	--gold-deep: #9b7132;
+	--gold-deep: #825a22;
 	--red: #8e0e00;
 	--success: #28785f;
 	--line: #e9e5dc;
@@ -180,7 +180,7 @@ textarea:focus-visible {
 	align-items: center;
 	gap: 0.65rem;
 	color: var(--gold-deep);
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	font-weight: 800;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;

@@ -242,7 +242,7 @@
 		right: 0;
 		bottom: 1rem;
 		left: 0;
-		color: rgb(253 249 242 / 72%);
+		color: var(--ink-muted);
 		font-size: 0.82rem;
 		letter-spacing: 0.1em;
 		text-align: center;

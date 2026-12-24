@@ -43,8 +43,8 @@
 				if (user) window.location.assign(nextPath);
 			})
 			.catch((cause: unknown) => {
-				error =
-					cause instanceof Error ? cause.message : 'Authentication is temporarily unavailable.';
+				console.warn('Sign-in check failed', cause);
+				error = 'Sign-in is not ready yet. Please reload the page in a moment.';
 			})
 			.finally(() => {
 				checkingSession = false;
@@ -564,7 +564,7 @@
 	.auth-footnote {
 		margin: 1.4rem 0 0;
 		color: var(--ink-muted);
-		font-size: 0.73rem;
+		font-size: 0.75rem;
 		line-height: 1.55;
 		text-align: center;
 	}

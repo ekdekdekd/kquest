@@ -21,6 +21,17 @@ test('has expected h1', async ({ page }) => {
 	await expect(page.locator('.route-loading')).toHaveCount(0);
 });
 
+test('shows no raw error to visitors when the sign-in check fails', async ({ page }) => {
+	await page.route('**/api/v1/me', (route) => route.fulfill({ status: 502, body: 'Bad Gateway' }));
+	const warned = page.waitForEvent('console', (message) =>
+		message.text().startsWith('Sign-in check failed')
+	);
+	await page.goto('/');
+	await warned;
+	await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+	await expect(page.getByText(/could not be completed|502/)).toHaveCount(0);
+});
+
 test('helps learners recover from an incomplete game code', async ({ page }) => {
 	await page.route('**/api/v1/me', (route) =>
 		route.fulfill({

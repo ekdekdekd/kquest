@@ -32,12 +32,8 @@
 			.then((user) => {
 				currentUser = user;
 			})
-			.catch((error: unknown) => {
-				authError =
-					error instanceof Error
-						? error.message
-						: 'Authentication services are temporarily unavailable.';
-			});
+			// Stay quietly signed out. Pages that need an account report their own errors.
+			.catch((error: unknown) => console.warn('Sign-in check failed', error));
 	});
 
 	async function handleSignOut() {
@@ -146,7 +142,7 @@
 		display: flex;
 		flex-direction: column;
 		font-family: Manrope, sans-serif;
-		font-size: 0.73rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.09em;
 		line-height: 1.3;
@@ -154,7 +150,7 @@
 
 	.brand-name span {
 		color: var(--gold-deep);
-		font-size: 0.6rem;
+		font-size: 0.75rem;
 		letter-spacing: 0.23em;
 	}
 
@@ -298,7 +294,7 @@
 
 		.header-cta {
 			padding: 0.62rem 0.72rem;
-			font-size: 0.72rem;
+			font-size: 0.75rem;
 		}
 
 		.account-name {

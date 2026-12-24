@@ -225,7 +225,7 @@
 	.join-choice p {
 		margin: 0.3rem 0 0;
 		color: var(--ink-muted);
-		font-size: 0.74rem;
+		font-size: 0.75rem;
 		line-height: 1.55;
 	}
 	.join-choice a {

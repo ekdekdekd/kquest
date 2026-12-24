@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
+	import HomeSeo from '#lib/components/HomeSeo.svelte';
 	import QuestOrb from '#lib/components/QuestOrb.svelte';
 	import { getCurrentUser } from '#lib/features/activities/api.js';
 
 	let showOrb = $state(false);
-	let dashboardCheckError = $state('');
 
 	onMount(() => {
 		showOrb = true;
@@ -13,31 +13,14 @@
 			.then((user) => {
 				if (user) window.location.replace(resolve('/dashboard'));
 			})
-			.catch((cause: unknown) => {
-				dashboardCheckError =
-					cause instanceof Error ? cause.message : 'Your sign-in could not be checked.';
-			});
+			// Visitors keep the public page; a failed check is not their problem.
+			.catch((cause: unknown) => console.warn('Sign-in check failed', cause));
 	});
 </script>
 
-<svelte:head>
-	<title>KINGDOM Quest — Learning, made unforgettable</title>
-	<link rel="canonical" href="https://kquest.ekddigital.com/" />
-	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="KINGDOM Quest" />
-	<meta property="og:title" content="KINGDOM Quest — Learning, made unforgettable" />
-	<meta
-		property="og:description"
-		content="Create joyful learning quests, play together, and turn practice into progress."
-	/>
-	<meta property="og:url" content="https://kquest.ekddigital.com/" />
-	<meta name="twitter:card" content="summary" />
-</svelte:head>
+<HomeSeo />
 
 <main>
-	{#if dashboardCheckError}
-		<p class="page-shell" role="status">{dashboardCheckError}</p>
-	{/if}
 	<section class="hero page-shell">
 		<div class="hero-copy">
 			<p class="eyebrow">A little wonder goes a long way</p>
@@ -177,7 +160,7 @@
 	}
 
 	.play-icon {
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 	}
 
 	.hero-note {
@@ -246,7 +229,7 @@
 
 	.floating-card small {
 		color: var(--ink-muted);
-		font-size: 0.68rem;
+		font-size: 0.75rem;
 	}
 
 	.card-icon {
@@ -353,7 +336,7 @@
 		align-items: center;
 		gap: 0.55rem;
 		color: var(--ink-muted);
-		font-size: 0.62rem;
+		font-size: 0.75rem;
 		font-weight: 800;
 		letter-spacing: 0.11em;
 	}
@@ -426,7 +409,7 @@
 		padding-block: 1.3rem 1.8rem;
 		border-top: 1px solid var(--line);
 		color: var(--ink-muted);
-		font-size: 0.73rem;
+		font-size: 0.75rem;
 	}
 
 	@keyframes arrive {
@@ -517,11 +500,11 @@
 		}
 
 		.floating-card strong {
-			font-size: 0.72rem;
+			font-size: 0.75rem;
 		}
 
 		.floating-card small {
-			font-size: 0.6rem;
+			font-size: 0.75rem;
 		}
 
 		.card-icon {
